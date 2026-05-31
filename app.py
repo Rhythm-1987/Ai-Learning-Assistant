@@ -23,10 +23,9 @@ topic = st.text_input("Enter The Topic: ")
 generate_button = st.button("Generate")
 if generate_button:
     if topic == "":
-        st.error("Enter a topic first!!!!!!")
+        st.error("Enter a topic first!")
     else:
         st.success("Topic received.")
-
-        st.write("Topic:", topic)
-        st.write("Model:", selected_model)
-        st.write("Number Of Questions:", question_count)
+        st.write(f"Topic: {topic}")
+        st.write(f"Model: {selected_model}")
+        st.write(f"Number Of Questions: {question_count}")
