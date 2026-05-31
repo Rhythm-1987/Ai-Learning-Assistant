@@ -1,47 +1,32 @@
 import streamlit as st
 
-#Title for the page (header)
+# Title for the page (header)
 
-st.set_page_config(
-    page_title="Learning_Assistant",
-    layout="wide"
-)
+st.set_page_config(page_title="Learning_Assistant", layout="wide")
 
-#Left Hand Side Bar
+# Left Hand Side Bar
 
 st.sidebar.title("Configurations")
 
 selected_model = st.sidebar.selectbox(
-    "Select Model To Use: ",
-    ["Open AI", "Hugging Face", "Mixed"]
+    "Select Model To Use: ", ["OpenAI", "Hugging Face", "Mixed"]
 )
 
-question_count = st.sidebar.selectbox(
-    "Number Of Questions In Quiz: ",
-    [5, 10, 15, 20]
-)
+question_count = st.sidebar.selectbox("Number Of Questions In Quiz: ", [5, 10, 15, 20])
 
-#Hero Section
+# Hero Section
 
 st.title("AI Learning Assistant")
 
-topic = st.text_input(
-    "Enter The Topic: "
-)
+topic = st.text_input("Enter The Topic: ")
 
-genrate_button = st.button(
-    "Generate"
-)
+generate_button = st.button("Generate")
+if generate_button:
+    if topic == "":
+        st.error("Enter a topic first!!!!!!")
+    else:
+        st.success("Topic received.")
 
-if genrate_button:
-    st.write("Topic:", topic)
-    st.write("Model:", selected_model)
-    st.write("Number Of Questions:", question_count)
-
-
-
-
-
-
-
-
+        st.write("Topic:", topic)
+        st.write("Model:", selected_model)
+        st.write("Number Of Questions:", question_count)
