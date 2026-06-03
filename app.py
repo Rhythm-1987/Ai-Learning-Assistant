@@ -32,9 +32,21 @@ if generate_button:
             summary = generate_summary(topic)
             concepts = generate_concepts(topic)
             difficulty = detect_difficulty(topic)
-            with st.expander("Summary"):
+            col1, col2, col3, col4 = st.columns(4)
+
+        with col1:
+            st.metric("Topic", topic)
+
+        with col2:
+            st.metric("Difficulty", difficulty)
+
+        with col3:
+            st.metric("Model", selected_model)
+
+        with col4:
+            st.metric("Questions", question_count)
+            
+        with st.expander("Summary"):
                 st.write(summary)
-            with st.expander("Key Concepts"):
+        with st.expander("Key Concepts"):
                 st.write(concepts)
-            with st.expander("Difficulty"):
-                st.write(difficulty)
