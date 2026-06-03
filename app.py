@@ -2,6 +2,11 @@ import streamlit as st
 from services.summary_service import generate_summary
 from services.concept_service import generate_concepts
 from services.difficulty_service import detect_difficulty
+from services.quiz_service import generate_quiz
+
+# Quiz error solve
+if "generated" not in st.session_state:
+    st.session_state.generated = False
 
 # Title for the page (header)
 
@@ -25,28 +30,79 @@ topic = st.text_input("Enter The Topic: ")
 
 generate_button = st.button("Generate")
 if generate_button:
+
     if topic == "":
         st.error("Enter a topic first!")
+
     else:
+        st.session_state.generated = True
+        st.session_state.topic = topic
+        st.session_state.question_count = question_count
+
         with st.spinner("Generating report..."):
-            summary = generate_summary(topic)
-            concepts = generate_concepts(topic)
-            difficulty = detect_difficulty(topic)
-            col1, col2, col3, col4 = st.columns(4)
+            st.session_state.summary = generate_summary(topic)
+            st.session_state.concepts = generate_concepts(topic)
+            st.session_state.difficulty = detect_difficulty(topic)
+            st.session_state.quiz = generate_quiz(topic, question_count)
 
-        with col1:
-            st.metric("Topic", topic)
 
-        with col2:
-            st.metric("Difficulty", difficulty)
+if st.session_state.generated:
 
-        with col3:
-            st.metric("Model", selected_model)
+    summary = st.session_state.summary
+    concepts = st.session_state.concepts
+    difficulty = st.session_state.difficulty
+    quiz = st.session_state.quiz
 
-        with col4:
-            st.metric("Questions", question_count)
-            
-        with st.expander("Summary"):
-                st.write(summary)
-        with st.expander("Key Concepts"):
-                st.write(concepts)
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        st.metric("Topic", st.session_state.topic)
+
+    with col2:
+        st.metric("Difficulty", difficulty)
+
+    with col3:
+        st.metric("Model", selected_model)
+
+    with col4:
+        st.metric("Quiz", f"{st.session_state.question_count} Qs")
+
+    with st.expander("Summary"):
+        st.write(summary)
+
+    with st.expander("Key Concepts"):
+        st.write(concepts)
+
+    with st.expander(f"Quiz ({st.session_state.question_count} Questions)"):
+
+        user_answers = []
+
+        for i, q in enumerate(quiz):
+
+            answer = st.radio(q["question"], q["options"], index=None, key=f"quiz_{i}")
+
+            user_answers.append(answer)
+
+        if st.button("Submit Quiz"):
+
+            score = 0
+
+            for i, q in enumerate(quiz):
+
+                if user_answers[i] == q["answer"]:
+                    score += 1
+
+            st.success(f"Your Score: {score}/{len(quiz)}")
+            st.divider()
+
+            st.subheader("Quiz Review")
+            for i, q in enumerate(quiz):
+                st.write(f"**Q{i+1}. {q['question']}**")
+                st.write(f"Your Answer: {user_answers[i]}")
+                st.write(f"Correct Answer: {q['answer']}")
+                if user_answers[i] == q["answer"]:
+                    st.success("✅")
+                else:
+                    st.error("❌")
+
+                st.write("---")
