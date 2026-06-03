@@ -1,5 +1,5 @@
 import streamlit as st
-from models.openai_model import ask_openai
+from services.summary_service import generate_summary
 
 # Title for the page (header)
 
@@ -27,5 +27,5 @@ if generate_button:
         st.error("Enter a topic first!")
     else:
         st.success("Topic received.")
-        response = ask_openai(topic)
-        st.write(response)
+        summary = generate_summary(topic)
+        st.write(summary)
