@@ -1,5 +1,6 @@
 import streamlit as st
 from services.summary_service import generate_summary
+from services.concept_service import generate_concepts
 
 # Title for the page (header)
 
@@ -26,6 +27,9 @@ if generate_button:
     if topic == "":
         st.error("Enter a topic first!")
     else:
-        st.success("Topic received.")
-        summary = generate_summary(topic)
-        st.write(summary)
+        with st.spinner("Generating report..."):
+            summary = generate_summary(topic)
+            concepts = generate_concepts(topic)
+            st.write(summary)
+            st.write("### Key Concepts ###")
+            st.write(concepts)
