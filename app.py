@@ -30,6 +30,7 @@ if generate_button:
         with st.spinner("Generating report..."):
             summary = generate_summary(topic)
             concepts = generate_concepts(topic)
-            st.write(summary)
-            st.write("### Key Concepts ###")
-            st.write(concepts)
+            with st.expander("Summary", expanded=True):
+                st.write(summary)
+            with st.expander("Key Concepts"):
+                st.write(concepts)
