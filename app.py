@@ -1,4 +1,5 @@
 import streamlit as st
+from models.openai_model import ask_openai
 
 # Title for the page (header)
 
@@ -26,6 +27,5 @@ if generate_button:
         st.error("Enter a topic first!")
     else:
         st.success("Topic received.")
-        st.write(f"Topic: {topic}")
-        st.write(f"Model: {selected_model}")
-        st.write(f"Number Of Questions: {question_count}")
+        response = ask_openai(topic)
+        st.write(response)
