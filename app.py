@@ -1,6 +1,7 @@
 import streamlit as st
 from services.summary_service import generate_summary
 from services.concept_service import generate_concepts
+from services.difficulty_service import detect_difficulty
 
 # Title for the page (header)
 
@@ -30,7 +31,10 @@ if generate_button:
         with st.spinner("Generating report..."):
             summary = generate_summary(topic)
             concepts = generate_concepts(topic)
-            with st.expander("Summary", expanded=True):
+            difficulty = detect_difficulty(topic)
+            with st.expander("Summary"):
                 st.write(summary)
             with st.expander("Key Concepts"):
                 st.write(concepts)
+            with st.expander("Difficulty"):
+                st.write(difficulty)
