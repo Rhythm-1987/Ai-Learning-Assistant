@@ -12,21 +12,24 @@ Return ONLY valid JSON.
 Example:
 
 [
-    {{
-        "question": "What is AI?",
-        "options": [
-            "A programming language",
-            "Artificial Intelligence",
-            "A database",
-            "A web browser"
-        ],
-        "answer": "Artificial Intelligence"
-    }}
+  {{
+    "question": "What is AI?",
+    "options": [
+      "Programming Language",
+      "Artificial Intelligence",
+      "Database",
+      "Web Browser"
+    ],
+    "answer": "Artificial Intelligence",
+    "explanation": "AI stands for Artificial Intelligence."
+  }}
 ]
 
 Rules:
 - Exactly 4 options per question
-- No explanations
+- Include answer field
+- Include explanation field
+- Explanation must be 1 short sentence
 - No markdown
 - No code blocks
 - Return ONLY JSON

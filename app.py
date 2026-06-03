@@ -99,19 +99,17 @@ if st.session_state.generated:
 
                 if user_answers[i] == q["answer"]:
                     score += 1
-
-            st.success(f"Your Score: {score}/{len(quiz)}")
-            st.divider()
-
-            st.subheader("Quiz Review")
-            for i, q in enumerate(quiz):
-                st.write(f"**Q{i+1}. {q['question']}**")
-                st.write(f"Your Answer: {user_answers[i]}")
-                st.write(f"Correct Answer: {q['answer']}")
-                if user_answers[i] == q["answer"]:
-                    st.success("✅")
+                    st.success(f"Question {i+1}: Correct!")
                 else:
-                    st.error("❌")
+                    st.error(f"Question {i+1}: Incorrect")
 
-                st.write("---")
-    
+                st.write(f"✅ Correct Answer: {q['answer']}")
+                st.info(q["explanation"])
+
+                st.divider()
+
+            percentage = round((score / len(quiz)) * 100)
+
+            st.success(
+                f"Final Score: {score}/{len(quiz)} ({percentage}%)"
+            )
