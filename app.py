@@ -3,10 +3,13 @@ from services.summary_service import generate_summary
 from services.concept_service import generate_concepts
 from services.difficulty_service import detect_difficulty
 from services.quiz_service import generate_quiz
+from services.roadmap_service import generate_roadmap
 
 # Quiz error solve
 if "generated" not in st.session_state:
     st.session_state.generated = False
+if "roadmap" not in st.session_state:
+    st.session_state.roadmap = ""
 
 # Title for the page (header)
 
@@ -44,6 +47,7 @@ if generate_button:
             st.session_state.concepts = generate_concepts(topic)
             st.session_state.difficulty = detect_difficulty(topic)
             st.session_state.quiz = generate_quiz(topic, question_count)
+            st.session_state.roadmap = generate_roadmap(topic)
 
 
 if st.session_state.generated:
@@ -52,6 +56,7 @@ if st.session_state.generated:
     concepts = st.session_state.concepts
     difficulty = st.session_state.difficulty
     quiz = st.session_state.quiz
+    roadmap = st.session_state.roadmap
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -72,6 +77,9 @@ if st.session_state.generated:
 
     with st.expander("Key Concepts"):
         st.write(concepts)
+
+    with st.expander("Roadmap"):
+        st.write(roadmap)
 
     with st.expander(f"Quiz ({st.session_state.question_count} Questions)"):
 
@@ -106,3 +114,4 @@ if st.session_state.generated:
                     st.error("❌")
 
                 st.write("---")
+    
