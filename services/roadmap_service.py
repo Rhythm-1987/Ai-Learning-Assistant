@@ -1,9 +1,10 @@
 from models.openai_model import ask_openai
 
-def generate_roadmap(topic):
+def generate_roadmap(topic, content):
     roadmap = ask_openai(
         f"""
-        Create a begineer friendly roadmap for {topic}
+        Source : {content}
+        Create a begineer friendly roadmap for {topic} using the source.
         Return:
         1.
         2.

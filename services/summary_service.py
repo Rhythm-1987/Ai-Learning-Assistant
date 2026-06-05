@@ -1,9 +1,10 @@
 from models.openai_model import ask_openai
 
+def generate_summary(topic, content):
 
-def generate_summary(topic):
     summary = ask_openai(f"""
     You are an expert educator.
+    Using the following reference content:  {content}
     Provide a clear and beginner-friendly summary of: {topic}
     Include:
     - Overview

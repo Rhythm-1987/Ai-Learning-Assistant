@@ -1,9 +1,11 @@
 import json
 from models.openai_model import ask_openai
 
-def generate_flashcards(topic):
+def generate_flashcards(topic, content):
     prompt = f"""
-        Create 10 Flashcards for {topic},
+        Source Material: {content}
+
+        Create 10 Flashcards for {topic}, Using the Source Material
         Return only JSON file. 
         Example:
         [

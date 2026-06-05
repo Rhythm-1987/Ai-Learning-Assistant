@@ -6,6 +6,7 @@ from services.quiz_service import generate_quiz
 from services.roadmap_service import generate_roadmap
 from services.flashcard_service import generate_flashcards
 from services.project_service import generate_projects
+from scraper import scrape_topic
 
 # Quiz error solve
 if "generated" not in st.session_state:
@@ -49,13 +50,16 @@ if generate_button:
         st.session_state.question_count = question_count
 
         with st.spinner("Generating report..."):
-            st.session_state.summary = generate_summary(topic)
-            st.session_state.concepts = generate_concepts(topic)
+            content = scrape_topic(topic)
+            st.session_state.content = content
+
+            st.session_state.summary = generate_summary(topic, st.session_state.content)
+            st.session_state.concepts = generate_concepts(topic, st.session_state.content)
             st.session_state.difficulty = detect_difficulty(topic)
             st.session_state.quiz = generate_quiz(topic, question_count)
-            st.session_state.roadmap = generate_roadmap(topic)
-            st.session_state.flashcards = generate_flashcards(topic)
-            st.session_state.projects = generate_projects(topic)
+            st.session_state.roadmap = generate_roadmap(topic, st.session_state.content)
+            st.session_state.flashcards = generate_flashcards(topic, st.session_state.content)
+            st.session_state.projects = generate_projects(topic, st.session_state.content)
 
 
 if st.session_state.generated:

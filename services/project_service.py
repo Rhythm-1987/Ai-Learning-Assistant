@@ -1,10 +1,12 @@
 from models.openai_model import ask_openai
 
 
-def generate_projects(topic):
+def generate_projects(topic, content):
 
     prompt = f"""
-    Suggest project ideas for learning {topic}.
+    Source Material: {content}
+
+    Suggest project ideas for learning {topic}, using the source material.
 
     Give:
 
