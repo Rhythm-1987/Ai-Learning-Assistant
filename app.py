@@ -4,12 +4,15 @@ from services.concept_service import generate_concepts
 from services.difficulty_service import detect_difficulty
 from services.quiz_service import generate_quiz
 from services.roadmap_service import generate_roadmap
+from services.flashcard_service import generate_flashcards
 
 # Quiz error solve
 if "generated" not in st.session_state:
     st.session_state.generated = False
 if "roadmap" not in st.session_state:
     st.session_state.roadmap = ""
+if "flashcards" not in st.session_state:
+    st.session_state.flashcards = []
 
 # Title for the page (header)
 
@@ -48,6 +51,7 @@ if generate_button:
             st.session_state.difficulty = detect_difficulty(topic)
             st.session_state.quiz = generate_quiz(topic, question_count)
             st.session_state.roadmap = generate_roadmap(topic)
+            st.session_state.flashcards = generate_flashcards(topic)
 
 
 if st.session_state.generated:
@@ -57,6 +61,7 @@ if st.session_state.generated:
     difficulty = st.session_state.difficulty
     quiz = st.session_state.quiz
     roadmap = st.session_state.roadmap
+    flashcards = st.session_state.flashcards
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -80,6 +85,18 @@ if st.session_state.generated:
 
     with st.expander("Roadmap"):
         st.write(roadmap)
+
+    with st.expander("FlashCards"):
+        for i, card in enumerate(flashcards):
+            st.markdown(
+                f"""
+                    **Q{i+1}, {card['question']}**
+
+                    Answer:
+                    {card['answer']}
+                """
+            )
+            st.divider()
 
     with st.expander(f"Quiz ({st.session_state.question_count} Questions)"):
 
