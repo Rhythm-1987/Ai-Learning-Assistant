@@ -1,4 +1,5 @@
 import streamlit as st
+from llm_models import PROVIDERS
 from services.summary_service import generate_summary
 from services.concept_service import generate_concepts
 from services.difficulty_service import detect_difficulty
@@ -27,7 +28,7 @@ st.set_page_config(page_title="Learning_Assistant", layout="wide")
 st.sidebar.title("Configurations")
 
 selected_model = st.sidebar.selectbox(
-    "Select Model To Use: ", ["OpenAI", "Hugging Face", "Mixed"]
+    "Select Model To Use: ", list(PROVIDERS)
 )
 
 question_count = st.sidebar.selectbox("Number Of Questions In Quiz: ", [5, 10, 15, 20])
@@ -41,28 +42,38 @@ topic = st.text_input("Enter The Topic: ")
 generate_button = st.button("Generate")
 if generate_button:
 
-    if topic == "":
+    if not topic.strip():
         st.error("Enter a topic first!")
 
     else:
-        st.session_state.generated = True
-        st.session_state.topic = topic
-        st.session_state.question_count = question_count
-
-        with st.spinner("Generating report..."):
-            content = scrape_topic(topic)
-            st.session_state.content = content
-
-            st.session_state.summary = generate_summary(topic, st.session_state.content)
-            st.session_state.concepts = generate_concepts(topic, st.session_state.content)
-            st.session_state.difficulty = detect_difficulty(topic)
-            st.session_state.quiz = generate_quiz(topic, question_count)
-            st.session_state.roadmap = generate_roadmap(topic, st.session_state.content)
-            st.session_state.flashcards = generate_flashcards(topic, st.session_state.content)
-            st.session_state.projects = generate_projects(topic, st.session_state.content)
+        try:
+            with st.spinner("Generating report..."):
+                content = scrape_topic(topic)
+                report = {
+                    "topic": topic,
+                    "model": selected_model,
+                    "from_wikipedia": bool(content),
+                    "summary": generate_summary(topic, content, selected_model),
+                    "concepts": generate_concepts(topic, content, selected_model),
+                    "difficulty": detect_difficulty(topic, selected_model),
+                    "quiz": generate_quiz(topic, question_count, selected_model),
+                    "roadmap": generate_roadmap(topic, content, selected_model),
+                    "flashcards": generate_flashcards(topic, content, selected_model),
+                    "projects": generate_projects(topic, content, selected_model),
+                }
+        except Exception as error:
+            st.error(f"Could not generate the report: {error}")
+        else:
+            # Save only a complete report, and drop the last quiz's answers.
+            for key in [k for k in st.session_state if str(k).startswith("quiz_")]:
+                del st.session_state[key]
+            st.session_state.update(report, generated=True)
 
 
 if st.session_state.generated:
+
+    if not st.session_state.from_wikipedia:
+        st.warning("No Wikipedia article matched this topic, so the report relies on the model alone.")
 
     summary = st.session_state.summary
     concepts = st.session_state.concepts
@@ -81,10 +92,10 @@ if st.session_state.generated:
         st.metric("Difficulty", difficulty)
 
     with col3:
-        st.metric("Model", selected_model)
+        st.metric("Model", st.session_state.model)
 
     with col4:
-        st.metric("Quiz", f"{st.session_state.question_count} Qs")
+        st.metric("Quiz", f"{len(quiz)} Qs")
 
     with st.expander("Summary"):
         st.write(summary)
@@ -102,7 +113,7 @@ if st.session_state.generated:
         for i, card in enumerate(flashcards):
             st.markdown(
                 f"""
-                    **Q{i+1}, {card['question']}**
+                    **Q{i+1}. {card['question']}**
 
                     Answer:
                     {card['answer']}
@@ -110,7 +121,7 @@ if st.session_state.generated:
             )
             st.divider()
 
-    with st.expander(f"Quiz ({st.session_state.question_count} Questions)"):
+    with st.expander(f"Quiz ({len(quiz)} Questions)"):
 
         user_answers = []
 

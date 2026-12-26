@@ -1,8 +1,7 @@
-from models.openai_model import ask_openai
-import json
+from llm_models import ask_llm_json
 
 
-def generate_quiz(topic, question_count):
+def generate_quiz(topic, question_count, provider):
 
     prompt = f"""
 Create {question_count} multiple choice questions about {topic}.
@@ -27,7 +26,7 @@ Example:
 
 Rules:
 - Exactly 4 options per question
-- Include answer field
+- Include answer field, copied exactly from one of the options
 - Include explanation field
 - Explanation must be 1 short sentence
 - No markdown
@@ -35,6 +34,4 @@ Rules:
 - Return ONLY JSON
 """
 
-    response = ask_openai(prompt)
-
-    return json.loads(response)
+    return ask_llm_json(prompt, provider)

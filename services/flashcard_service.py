@@ -1,28 +1,25 @@
-import json
-from models.openai_model import ask_openai
+from llm_models import ask_llm_json
 
-def generate_flashcards(topic, content):
+def generate_flashcards(topic, content, provider):
     prompt = f"""
         Source Material: {content}
 
         Create 10 Flashcards for {topic}, Using the Source Material
-        Return only JSON file. 
+        Return only a JSON list.
         Example:
         [
             {{
-                "question" : "What is AI?"
-                "answer" : "Artificial Inteligence"
+                "question" : "What is AI?",
+                "answer" : "Artificial Intelligence"
             }}        
         ]
         Rules:
         -Exactly 10 flashcards.
-        -Inlcude question field.
+        -Include question field.
         -Include answer field
         -No markdown
         -No codeblocks
-        -Return only JSON files
+        -Return only JSON
     """
 
-    response = ask_openai(prompt)
-
-    return json.loads(response)
+    return ask_llm_json(prompt, provider)

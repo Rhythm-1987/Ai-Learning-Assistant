@@ -1,17 +1,13 @@
-from models.openai_model import ask_openai
+from llm_models import ask_llm
+from prompts import SUMMARY_PROMPT
 
-def generate_summary(topic, content):
+def generate_summary(topic, content, provider):
 
-    summary = ask_openai(f"""
-    You are an expert educator.
-    Using the following reference content:  {content}
-    Provide a clear and beginner-friendly summary of: {topic}
-    Include:
-    - Overview
-    - Importance
-    - Real-world applications
+    prompt = SUMMARY_PROMPT.format(
+        topic = topic,
+        content = content
+    )
 
-    Keep it concise.
-    """)
+    summary = ask_llm(prompt, provider)
 
     return summary

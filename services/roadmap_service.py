@@ -1,10 +1,10 @@
-from models.openai_model import ask_openai
+from llm_models import ask_llm
 
-def generate_roadmap(topic, content):
-    roadmap = ask_openai(
+def generate_roadmap(topic, content, provider):
+    roadmap = ask_llm(
         f"""
         Source : {content}
-        Create a begineer friendly roadmap for {topic} using the source.
+        Create a beginner friendly roadmap for {topic} using the source.
         Return:
         1.
         2.
@@ -12,6 +12,7 @@ def generate_roadmap(topic, content):
         4.
         5.
         Only roadmap topics.
-        """
+        """,
+        provider,
     )
     return roadmap

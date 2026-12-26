@@ -1,7 +1,7 @@
-from models.openai_model import ask_openai
+from llm_models import ask_llm
 
 
-def generate_projects(topic, content):
+def generate_projects(topic, content, provider):
 
     prompt = f"""
     Source Material: {content}
@@ -22,6 +22,6 @@ def generate_projects(topic, content):
     Keep descriptions short.
     """
 
-    projects = ask_openai(prompt)
+    projects = ask_llm(prompt, provider)
 
     return projects

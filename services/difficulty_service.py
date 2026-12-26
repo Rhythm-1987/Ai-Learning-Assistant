@@ -1,9 +1,9 @@
-from models.openai_model import ask_openai
+from llm_models import ask_llm
 
 
-def detect_difficulty(topic):
+def detect_difficulty(topic, provider):
 
-    difficulty = ask_openai(f"""
+    difficulty = ask_llm(f"""
         Classify the following topic into ONLY one category:
         Beginner
         Intermediate
@@ -12,6 +12,6 @@ def detect_difficulty(topic):
         Topic: {topic}
 
         Return only the difficulty level.
-        """)
+        """, provider)
 
-    return difficulty
+    return difficulty.strip()

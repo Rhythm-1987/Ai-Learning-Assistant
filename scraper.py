@@ -1,28 +1,19 @@
+from urllib.parse import quote
+
 import requests
 from bs4 import BeautifulSoup
 
+
 def scrape_topic(topic):
-    url = f"https://en.wikipedia.org/wiki/{topic}"
-
-    headers = {
-        "User-Agent" : "Mozilla/5.0"
-    }
-
+    """Return the opening paragraphs of the topic's Wikipedia article,
+    or an empty string when there is no such article."""
+    url = "https://en.wikipedia.org/wiki/" + quote(topic.strip().replace(" ", "_"), safe="")
     response = requests.get(
-        url,
-        headers=headers
+        url, headers={"User-Agent": "AI-Learning-Assistant/1.0"}, timeout=15
     )
-    
-    soup = BeautifulSoup(
-        response.text,
-        "html.parser"
-    )
+    if response.status_code == 404:
+        return ""
+    response.raise_for_status()
 
-    paragraphs = soup.find_all("p")
-
-    text = ""
-
-    for p in paragraphs[:10]:
-        text += p.get_text()
-
-    return text 
+    paragraphs = BeautifulSoup(response.text, "html.parser").find_all("p")
+    return "".join(p.get_text() for p in paragraphs[:10])
